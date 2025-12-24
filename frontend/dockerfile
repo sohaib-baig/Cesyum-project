@@ -1,0 +1,75 @@
+# # 1) Build stage
+# FROM node:18-alpine AS builder
+
+# WORKDIR /app
+
+# # Install dependencies
+# COPY package*.json ./
+# RUN npm install
+
+# # Copy all frontend source
+# COPY . .
+
+# # Build Next.js app (will bake API URLs from env above)
+# RUN npm run build
+# # 2) Nginx Stage (runtime)
+# FROM nginx:alpine
+
+# # IMPORTANT: copy your server block config into conf.d, NOT nginx.conf
+# # Rename your current nginx.conf file in the project to `site.conf`
+# COPY site.conf /etc/nginx/conf.d/default.conf
+
+# # Copy static exported site
+# COPY --from=builder /app/out /usr/share/nginx/html
+
+# # Nginx listens on 80 inside the container
+# EXPOSE 80
+
+# CMD ["nginx", "-g", "daemon off;"]
+
+
+
+# frontend/Dockerfile
+
+########################
+# 1) Build stage
+########################
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy all frontend sourc
+COPY . .
+
+# Build Next.js app (will bake API URLs from env above)
+RUN npm run build
+
+########################
+# 2) Runtime stage
+########################
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install only production dependencies
+COPY package*.json ./
+RUN npm install --only=production
+
+# Copy build output and required files from builder
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.* ./ 
+
+# Default env (can be overridden at runtime if needed)
+ENV NODE_ENV=production
+ENV PORT=3000
+
+# Expose Next.js port
+EXPOSE 3000
+
+# Start Next.js server
+CMD ["npm", "run", "start"]

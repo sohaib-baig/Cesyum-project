@@ -1,0 +1,11 @@
+{
+  "timestampCollection": {
+    "gracePeriodMs": 5000,
+    "description": "Grace period before ending a timestamp when process becomes inactive. If process becomes active again within this time, the existing timestamp continues instead of creating a new one. This prevents brief interruptions (window switches, focus changes) from splitting continuous work into multiple timestamps.",
+    "minimumDuration": {
+      "enabled": false,
+      "thresholdMs": 3000,
+      "description": "Minimum duration filter - timestamps shorter than this won't be logged (currently disabled in favor of grace period approach)"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "idle": {
+    "enabled": true,
+    "timestampPauseThresholdSeconds": 60,
+    "description1": "Seconds of inactivity before pausing active timestamps and creating IDLE timestamp (default: 60s)",
+    "comPauseThresholdSeconds": 10,
+    "description2": "Seconds of inactivity before pausing COM calls to reduce system load (default: 10s)",
+    "minimumIdleDurationMs": 60000,
+    "description3": "Minimum IDLE period duration to track (1 minute = 60000ms). Shorter idle periods are ignored.",
+    "checkIntervalMs": 1000,
+    "description4": "How often to check for inactivity (1 second = 1000ms)"
+  },
+  "display": {
+    "showInSummary": true,
+    "showInDetailedView": true,
+    "separateFromActiveTime": true,
+    "includeInBillableTime": false
+  },
+  "merging": {
+    "mergeConsecutiveIdle": true,
+    "maxGapBetweenIdlePeriodsMs": 30000,
+    "description": "Merge IDLE periods that are within 30s of each other : This only happens in the case of a bug, as technically two following idle times cannot be separated by less than 60s"
+  },
+  "config": {
+    "idle": {
+      "enabled": true,
+      "timestampPauseThresholdSeconds": 30,
+      "description1": "Seconds of inactivity before pausing active timestamps and creating IDLE timestamp (default: 60s)",
+      "comPauseThresholdSeconds": 10,
+      "description2": "Seconds of inactivity before pausing COM calls to reduce system load (default: 10s)",
+      "minimumIdleDurationMs": 60000,
+      "description3": "Minimum IDLE period duration to track (1 minute = 60000ms). Shorter idle periods are ignored.",
+      "checkIntervalMs": 1000,
+      "description4": "How often to check for inactivity (1 second = 1000ms)"
+    },
+    "display": {
+      "showInSummary": true,
+      "showInDetailedView": true,
+      "separateFromActiveTime": true,
+      "includeInBillableTime": false
+    },
+    "merging": {
+      "mergeConsecutiveIdle": true,
+      "maxGapBetweenIdlePeriodsMs": 30000,
+      "description": "Merge IDLE periods that are within 30s of each other : This only happens in the case of a bug, as technically two following idle times cannot be separated by less than 60s"
+    }
+  }
+}

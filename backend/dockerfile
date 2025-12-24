@@ -1,0 +1,26 @@
+# backend/Dockerfile
+
+# Lightweight Node image
+FROM node:18-alpine
+
+# Create app directory
+WORKDIR /app
+
+# Install dependencies first (better cache usage)
+COPY package*.json ./
+RUN npm install 
+
+# Copy the rest of the backend code
+COPY . .
+
+
+# Environment (can be overridden at runtime)
+ENV NODE_ENV=development
+ENV WEB_BACKEND_PORT=8082
+ENV CLI_API_PORT=8082
+
+# Expose backend port
+EXPOSE 8082
+
+# Start the backend
+CMD ["node", "server.js"]

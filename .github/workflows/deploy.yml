@@ -1,0 +1,139 @@
+name: Build, Push & Deploy CESYUM
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch: {}
+
+jobs:
+  build-push-deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+      ECR_BACKEND_REPO: cesyum-backend
+      ECR_FRONTEND_REPO: cesyum-frontend
+
+      # Frontend should talk to Nginx domain, not IP/port
+      FRONTEND_API_URL: ${{ secrets.FRONTEND_API_URL }} 
+      BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }} 
+
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_SSH_USER: ${{ secrets.EC2_SSH_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+
+      RDS_HOST: ${{ secrets.RDS_HOST }}
+      RDS_PORT: ${{ secrets.RDS_PORT }}
+      RDS_DB: ${{ secrets.RDS_DB }}
+      RDS_USER: ${{ secrets.RDS_USER }}
+      RDS_PASSWORD: ${{ secrets.RDS_PASSWORD }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      APP_ENCRYPTION_KEY: ${{ secrets.APP_ENCRYPTION_KEY }}
+      # RDS_CA_BUNDLE: ${{ secrets.RDS_CA_BUNDLE }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        run: |
+          aws ecr get-login-password --region $AWS_REGION \
+          | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+
+      # ---------- BACKEND ----------
+      - name: Build backend image
+        run: |
+          docker build -t $ECR_BACKEND_REPO:latest ./backend
+
+      - name: Tag backend image for ECR
+        run: |
+          docker tag $ECR_BACKEND_REPO:latest \
+          $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_BACKEND_REPO:latest
+
+      - name: Push backend image to ECR
+        run: |
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_BACKEND_REPO:latest
+
+      # ---------- FRONTEND ----------
+      - name: Build frontend image (with API URL baked in)
+        run: |
+          docker build \
+            -t $ECR_FRONTEND_REPO:latest ./frontend
+
+      - name: Tag frontend image for ECR
+        run: |
+          docker tag $ECR_FRONTEND_REPO:latest \
+          $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_FRONTEND_REPO:latest
+
+      - name: Push frontend image to ECR
+        run: |
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_FRONTEND_REPO:latest
+
+      - name: Clean up Docker on runner
+        run: |
+          docker system prune -af --volumes || true
+
+      # ---------- EC2 PREP ----------
+      - name: Write SSH key
+        run: |
+          echo "$EC2_SSH_KEY" > ec2_key.pem
+          chmod 600 ec2_key.pem
+
+
+      # ---------- DEPLOY TO EC2 (Nginx reverse proxy) ----------
+
+      - name: Deploy to EC2
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ec2_key.pem $EC2_SSH_USER@$EC2_HOST << EOF
+            set -e
+
+            echo "== Login to ECR on EC2 =="
+            aws ecr get-login-password --region $AWS_REGION \
+              | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+
+            echo "== Pull latest images =="
+            docker pull $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_BACKEND_REPO:latest
+            docker pull $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_FRONTEND_REPO:latest
+
+            echo "== Remove old containers =="
+            docker rm -f cesyum-backend || true
+            docker rm -f cesyum-frontend || true
+
+            echo "== Run backend container (only on localhost:8082) =="
+            docker run -d --name cesyum-backend --restart unless-stopped \
+              -p 127.0.0.1:8082:8082 \
+              -e PGHOST=$RDS_HOST \
+              -e PGPORT=$RDS_PORT \
+              -e PGDATABASE=$RDS_DB \
+              -e PGUSER=$RDS_USER \
+              -e PGPASSWORD=$RDS_PASSWORD \
+              -e JWT_SECRET=$JWT_SECRET \
+              -e APP_ENCRYPTION_KEY=$APP_ENCRYPTION_KEY \
+              -e CORS_ORIGINS="https://devapp.cesyum.com,http://localhost:3000" \
+              $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_BACKEND_REPO:latest
+
+            echo "== Run frontend container (only on localhost:3000) =="
+            docker run -d --name cesyum-frontend --restart unless-stopped \
+              -p 127.0.0.1:3000:3000 \
+              -e NEXT_PUBLIC_API_URL=$BACKEND_API_URL \
+              -e API_URL=$BACKEND_API_URL \
+              -e NEXT_PUBLIC_APP_NAME=Cesyum \
+              -e NEXT_PUBLIC_APP_URL=$FRONTEND_API_URL \
+              $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_FRONTEND_REPO:latest
+
+            echo "== Deployment complete =="
+
+            echo '== Docker cleanup on EC2 =='
+            docker system prune -af --volumes || true
+
+          EOF
+

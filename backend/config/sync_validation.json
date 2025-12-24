@@ -1,0 +1,15 @@
+{
+  "validation": {
+    "minimumConfidenceThreshold": 0.51,
+    "description": "Timestamps with confidence <= this threshold will be marked as administrative/non-matched time before validation",
+    "administrativeClientId": 0,
+    "administrativeClientName": "ADMINISTRATIVE / NON-MATCHED TIME",
+    "separateAdministrativeTime": true,
+    "excludeFromClientTimeCalculations": true
+  },
+  "preValidationFiltering": {
+    "enabled": true,
+    "markLowConfidenceAsAdministrative": true,
+    "logFilteredTimestamps": true
+  }
+}

@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+
+  /* Improved heading styles */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  h1 {
+    @apply text-3xl;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-xl;
+  }
+}
+
+@layer components {
+  /* Card component - Notion-inspired */
+  .card {
+    @apply bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow;
+  }
+
+  /* Input fields - refined styling */
+  .input {
+    @apply border border-gray-200 rounded-lg px-4 py-2.5 text-sm transition-all;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+    @apply placeholder:text-gray-400;
+  }
+
+  /* Button - primary */
+  .btn-primary {
+    @apply bg-blue-600 text-white font-medium px-4 py-2.5 rounded-lg;
+    @apply hover:bg-blue-700 active:bg-blue-800;
+    @apply transition-colors shadow-sm hover:shadow;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+  }
+
+  /* Button - secondary */
+  .btn-secondary {
+    @apply bg-white text-gray-700 font-medium px-4 py-2.5 rounded-lg border border-gray-200;
+    @apply hover:bg-gray-50 active:bg-gray-100;
+    @apply transition-all shadow-sm hover:shadow;
+    @apply focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2;
+  }
+}

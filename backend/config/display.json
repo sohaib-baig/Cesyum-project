@@ -1,0 +1,50 @@
+{
+  "minimalAssignmentMinutes": 15,
+  "clientPriorityThresholdMinutes": 7.5,
+  "weightDuration": 0.7,
+  "weightConfidence": 0.3,
+  "confidenceReviewThreshold": 0.2,
+  "enableConcatenation": true,
+  "concatenationGapSeconds": 180,
+  "categoryPriority": {
+    "client": 0.5,
+    "administrative": 0.3,
+    "idle": 0.2
+  },
+  "description": "Display aggregation configuration for web UI time blocks",
+  "notes": {
+    "minimalAssignmentMinutes": "Time block size for display (5-60 minutes). Timestamps are grouped into fixed intervals (e.g., 8:00-8:15, 8:15-8:30). Category: ALL",
+    "clientPriorityThresholdMinutes": "Minimum time spent on a client within a block to consider it as eligible for winning. Category: CLIENT",
+    "weightDuration": "Weight for duration in scoring formula when multiple CLIENTs compete. Score = (duration * weightDuration) + (confidence * 100 * weightConfidence). Category: CLIENT",
+    "weightConfidence": "Weight for confidence in scoring formula when multiple CLIENTs compete. Category: CLIENT",
+    "confidenceReviewThreshold": "If multiple clients have scores within this range (0-1), flag block for review. Category: CLIENT",
+    "enableConcatenation": "Whether to merge consecutive blocks of the same type. Category: ALL",
+    "concatenationGapSeconds": "Maximum gap in seconds between blocks to allow concatenation. Category: ALL",
+    "categoryPriority": "Priority weights for resolving temporal overlaps between different categories. Higher value = higher priority. When timestamps overlap in time, the category with highest weighted score wins ownership. Category: CLIENT/ADMINISTRATIVE/IDLE"
+  },
+  "config": {
+    "minimalAssignmentMinutes": 15,
+    "clientPriorityThresholdMinutes": 7.5,
+    "weightDuration": 0.7,
+    "weightConfidence": 0.3,
+    "confidenceReviewThreshold": 0.2,
+    "enableConcatenation": true,
+    "concatenationGapSeconds": 180,
+    "categoryPriority": {
+      "client": 0.5,
+      "administrative": 0.3,
+      "idle": 0.2
+    },
+    "description": "Display aggregation configuration for web UI time blocks",
+    "notes": {
+      "minimalAssignmentMinutes": "Time block size for display (5-60 minutes). Timestamps are grouped into fixed intervals (e.g., 8:00-8:15, 8:15-8:30). Category: ALL",
+      "clientPriorityThresholdMinutes": "Minimum time spent on a client within a block to consider it as eligible for winning. Category: CLIENT",
+      "weightDuration": "Weight for duration in scoring formula when multiple CLIENTs compete. Score = (duration * weightDuration) + (confidence * 100 * weightConfidence). Category: CLIENT",
+      "weightConfidence": "Weight for confidence in scoring formula when multiple CLIENTs compete. Category: CLIENT",
+      "confidenceReviewThreshold": "If multiple clients have scores within this range (0-1), flag block for review. Category: CLIENT",
+      "enableConcatenation": "Whether to merge consecutive blocks of the same type. Category: ALL",
+      "concatenationGapSeconds": "Maximum gap in seconds between blocks to allow concatenation. Category: ALL",
+      "categoryPriority": "Priority weights for resolving temporal overlaps between different categories. Higher value = higher priority. When timestamps overlap in time, the category with highest weighted score wins ownership. Category: CLIENT/ADMINISTRATIVE/IDLE"
+    }
+  }
+}
